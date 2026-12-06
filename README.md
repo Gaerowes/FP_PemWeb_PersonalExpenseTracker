@@ -23,6 +23,7 @@ Many people struggle to manage their personal finances because they:
 Our application aims to solve these problems by providing one centralized platform for personal financial management.
 
 ## Project Directory Structure
+```
 FP_PemWeb_PersonalExpenseTracker/
 │
 ├── README.md
@@ -118,6 +119,6 @@ FP_PemWeb_PersonalExpenseTracker/
 └── docs/
     ├── ERD.md
     └── API_DOCUMENTATION.md
-
+```
 
 
