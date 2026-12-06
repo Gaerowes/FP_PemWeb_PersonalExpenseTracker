@@ -120,5 +120,58 @@ FP_PemWeb_PersonalExpenseTracker/
     ├── ERD.md
     └── API_DOCUMENTATION.md
 ```
+## Development Setup
 
+### Prerequisites
+- Go 1.27.4 or later
 
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker.git
+cd FP_PemWeb_PersonalExpenseTracker
+```
+
+### Environment Configuration
+
+Copy the environment template:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure the environment variables in `.env` according to your local setup.
+
+### Install Dependencies
+
+```bash
+go mod download
+```
+
+### Run the Application
+
+```bash
+go run ./cmd/server
+```
+
+The application runs at:
+
+`http://localhost:8080`
+
+### Health Check
+
+Open another terminal and execute:
+
+```powershell
+Invoke-WebRequest http://localhost:8080/health -UseBasicParsing
+```
+
+Expected response:
+
+```text
+Personal Expense Tracker is running!
+```
+
+> Note: The current application provides an initial HTTP server and health check endpoint. Database integration and application features will be implemented in subsequent development tasks.
