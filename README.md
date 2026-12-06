@@ -22,5 +22,102 @@ Many people struggle to manage their personal finances because they:
 - Need to manually calculate expenses when dealing with different currencies.
 Our application aims to solve these problems by providing one centralized platform for personal financial management.
 
+## Project Directory Structure
+FP_PemWeb_PersonalExpenseTracker/
+│
+├── README.md
+├── .gitignore
+├── .env.example
+├── go.mod
+│
+├── cmd/
+│   └── server/
+│       └── main.go
+│
+├── config/
+│   └── config.go
+│
+├── database/
+│   ├── connection.go
+│   ├── migrations/
+│   │   └── 001_create_tables.sql
+│   └── seeders/
+│       └── seed.go
+│
+├── internal/
+│   ├── auth/
+│   │   ├── handler.go
+│   │   ├── service.go
+│   │   ├── repository.go
+│   │   └── model.go
+│   │
+│   ├── middleware/
+│   │   ├── auth.go
+│   │   ├── authorization.go
+│   │   └── ratelimit.go
+│   │
+│   ├── category/
+│   │   ├── handler.go
+│   │   ├── service.go
+│   │   ├── repository.go
+│   │   └── model.go
+│   │
+│   ├── transaction/
+│   │   ├── handler.go
+│   │   ├── service.go
+│   │   ├── repository.go
+│   │   └── model.go
+│   │
+│   ├── budget/
+│   │   ├── handler.go
+│   │   ├── service.go
+│   │   ├── repository.go
+│   │   └── model.go
+│   │
+│   ├── analytics/
+│   │   ├── handler.go
+│   │   ├── service.go
+│   │   ├── repository.go
+│   │   └── model.go
+│   │
+│   └── currency/
+│       ├── handler.go
+│       ├── service.go
+│       ├── repository.go
+│       ├── model.go
+│       └── external_api.go
+│
+├── routes/
+│   └── routes.go
+│
+├── frontend/
+│   ├── index.html
+│   ├── login.html
+│   ├── register.html
+│   ├── dashboard.html
+│   ├── transactions/
+│   │   └── transactions.html
+│   ├── budgets/
+│   │   └── budgets.html
+│   ├── analytics/
+│   │   └── analytics.html
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       ├── auth.js
+│       ├── transactions.js
+│       ├── budgets.js
+│       └── analytics.js
+│
+├── tests/
+│   ├── auth_test.go
+│   ├── transaction_test.go
+│   ├── budget_test.go
+│   └── analytics_test.go
+│
+└── docs/
+    ├── ERD.md
+    └── API_DOCUMENTATION.md
+
 
 
