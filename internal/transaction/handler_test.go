@@ -162,7 +162,7 @@ func setupTransactionTestServer(t *testing.T) (http.Handler, string, string) {
 	handler := transaction.NewHandler(service)
 
 	mux := http.NewServeMux()
-	routes.Register(mux, sessions, nil, nil, nil, handler, nil)
+	routes.Register(mux, sessions, nil, nil, nil, handler, nil, nil)
 
 	return mux, sessionID, csrfToken
 }
@@ -279,6 +279,40 @@ func TestTransactionCRUDAndRelations(t *testing.T) {
 	server.ServeHTTP(getOtherRec, getOtherReq)
 	if getOtherRec.Code != http.StatusForbidden {
 		t.Fatalf("expected 403 Forbidden for another user's transaction, got %d", getOtherRec.Code)
+	}
+
+	// User 1 cannot update User 2's transaction (id=1) -> 403
+	otherUpdateReq := httptest.NewRequest(
+		http.MethodPut,
+		"/api/transactions/1",
+		bytes.NewReader([]byte(`{"category_id":2,"type":"expense","amount":30000,"description":"Unauthorized update","transaction_date":"2026-12-16"}`)),
+	)
+	otherUpdateReq.AddCookie(cookie)
+	otherUpdateReq.Header.Set(middleware.CSRFHeaderName, csrfToken)
+
+	otherUpdateRec := httptest.NewRecorder()
+	server.ServeHTTP(otherUpdateRec, otherUpdateReq)
+
+	if otherUpdateRec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 Forbidden when updating another user's transaction, got %d: %s",
+			otherUpdateRec.Code, otherUpdateRec.Body.String())
+	}
+
+	// User 1 cannot delete User 2's transaction (id=1) -> 403
+	otherDeleteReq := httptest.NewRequest(
+		http.MethodDelete,
+		"/api/transactions/1",
+		nil,
+	)
+	otherDeleteReq.AddCookie(cookie)
+	otherDeleteReq.Header.Set(middleware.CSRFHeaderName, csrfToken)
+
+	otherDeleteRec := httptest.NewRecorder()
+	server.ServeHTTP(otherDeleteRec, otherDeleteReq)
+
+	if otherDeleteRec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 Forbidden when deleting another user's transaction, got %d: %s",
+			otherDeleteRec.Code, otherDeleteRec.Body.String())
 	}
 
 	// 10. Update own transaction (id=10) returns 200

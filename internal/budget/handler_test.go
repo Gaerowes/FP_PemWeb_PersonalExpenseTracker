@@ -180,7 +180,7 @@ func setupBudgetTestServer(t *testing.T) (http.Handler, *memoryBudgetRepo, strin
 	handler := budget.NewHandler(service)
 
 	mux := http.NewServeMux()
-	routes.Register(mux, sessions, nil, nil, nil, nil, handler)
+	routes.Register(mux, sessions, nil, nil, nil, nil, handler, nil)
 
 	return mux, repo, sessionID, csrfToken
 }
@@ -290,6 +290,46 @@ func TestBudgetCRUDAndMonitoring(t *testing.T) {
 	server.ServeHTTP(otherRec, otherReq)
 	if otherRec.Code != http.StatusForbidden {
 		t.Fatalf("expected 403 Forbidden for another user's budget, got %d", otherRec.Code)
+	}
+
+	// User 1 cannot update User 2's budget (id=1) -> 403
+	otherUpdateReq := httptest.NewRequest(
+		http.MethodPut,
+		"/api/budgets/1",
+		bytes.NewReader([]byte(`{"category_id":2,"amount_limit":1000000,"month":12,"year":2026}`)),
+	)
+	otherUpdateReq.AddCookie(cookie)
+	otherUpdateReq.Header.Set(middleware.CSRFHeaderName, csrfToken)
+
+	otherUpdateRec := httptest.NewRecorder()
+	server.ServeHTTP(otherUpdateRec, otherUpdateReq)
+
+	if otherUpdateRec.Code != http.StatusForbidden {
+		t.Fatalf(
+			"expected 403 Forbidden when updating another user's budget, got %d: %s",
+			otherUpdateRec.Code,
+			otherUpdateRec.Body.String(),
+		)
+	}
+
+	// User 1 cannot delete User 2's budget (id=1) -> 403
+	otherDeleteReq := httptest.NewRequest(
+		http.MethodDelete,
+		"/api/budgets/1",
+		nil,
+	)
+	otherDeleteReq.AddCookie(cookie)
+	otherDeleteReq.Header.Set(middleware.CSRFHeaderName, csrfToken)
+
+	otherDeleteRec := httptest.NewRecorder()
+	server.ServeHTTP(otherDeleteRec, otherDeleteReq)
+
+	if otherDeleteRec.Code != http.StatusForbidden {
+		t.Fatalf(
+			"expected 403 Forbidden when deleting another user's budget, got %d: %s",
+			otherDeleteRec.Code,
+			otherDeleteRec.Body.String(),
+		)
 	}
 
 	// 9. Update budget limit (id=10) from 500,000 to 1,000,000 -> status becomes on_track

@@ -21,7 +21,7 @@ const (
 
 var (
 	ErrInvalidCredentials = errors.New("invalid email or password")
-	ErrAccountSuspended = errors.New("account is suspended")
+	ErrAccountSuspended   = errors.New("account is suspended")
 )
 
 type ValidationError struct {
@@ -147,6 +147,24 @@ func (s *Service) GetProfile(ctx context.Context, userID uint64, csrfToken strin
 		User:      toUserProfile(user),
 		CSRFToken: csrfToken,
 	}, nil
+}
+
+// IsUserActive checks whether the authenticated user is still active.
+func (s *Service) IsUserActive(ctx context.Context, userID uint64) (bool, error) {
+	if userID == 0 {
+		return false, nil
+	}
+
+	user, err := s.repo.FindByID(ctx, userID)
+	if err != nil {
+		if errors.Is(err, ErrUserNotFound) {
+			return false, nil
+		}
+
+		return false, fmt.Errorf("failed to check user status: %w", err)
+	}
+
+	return user.Status == StatusActive, nil
 }
 
 func normalizeEmail(email string) string {

@@ -169,7 +169,7 @@ func setupCategoryTestServer(t *testing.T) (http.Handler, *memoryCategoryRepo, s
 
 	mux := http.NewServeMux()
 	// authHandler nil is fine here because these tests only hit /api/categories*.
-	routes.Register(mux, sessions, nil, catHandler, nil, nil, nil)
+	routes.Register(mux, sessions, nil, catHandler, nil, nil, nil, nil)
 
 	return mux, repo, sessionID, csrfToken
 }
@@ -253,6 +253,46 @@ func TestCategoryCRUDAndAuthorization(t *testing.T) {
 	server.ServeHTTP(otherRec, otherReq)
 	if otherRec.Code != http.StatusForbidden {
 		t.Fatalf("expected 403 Forbidden for another user's category, got %d", otherRec.Code)
+	}
+
+	// User 1 cannot update User 2's category (id=3) -> 403
+	otherUpdateReq := httptest.NewRequest(
+		http.MethodPut,
+		"/api/categories/3",
+		bytes.NewReader([]byte(`{"name":"Stolen Category","type":"expense"}`)),
+	)
+	otherUpdateReq.AddCookie(cookie)
+	otherUpdateReq.Header.Set(middleware.CSRFHeaderName, csrfToken)
+
+	otherUpdateRec := httptest.NewRecorder()
+	server.ServeHTTP(otherUpdateRec, otherUpdateReq)
+
+	if otherUpdateRec.Code != http.StatusForbidden {
+		t.Fatalf(
+			"expected 403 Forbidden when updating another user's category, got %d: %s",
+			otherUpdateRec.Code,
+			otherUpdateRec.Body.String(),
+		)
+	}
+
+	// User 1 cannot delete User 2's category (id=3) -> 403
+	otherDeleteReq := httptest.NewRequest(
+		http.MethodDelete,
+		"/api/categories/3",
+		nil,
+	)
+	otherDeleteReq.AddCookie(cookie)
+	otherDeleteReq.Header.Set(middleware.CSRFHeaderName, csrfToken)
+
+	otherDeleteRec := httptest.NewRecorder()
+	server.ServeHTTP(otherDeleteRec, otherDeleteReq)
+
+	if otherDeleteRec.Code != http.StatusForbidden {
+		t.Fatalf(
+			"expected 403 Forbidden when deleting another user's category, got %d: %s",
+			otherDeleteRec.Code,
+			otherDeleteRec.Body.String(),
+		)
 	}
 
 	// 7. User 1 cannot edit or delete system default category (id=1) -> 403
