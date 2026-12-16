@@ -180,7 +180,7 @@ func setupBudgetTestServer(t *testing.T) (http.Handler, *memoryBudgetRepo, strin
 	handler := budget.NewHandler(service)
 
 	mux := http.NewServeMux()
-	routes.Register(mux, sessions, nil, nil, nil, handler)
+	routes.Register(mux, sessions, nil, nil, nil, nil, handler)
 
 	return mux, repo, sessionID, csrfToken
 }
