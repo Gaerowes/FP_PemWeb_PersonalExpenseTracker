@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Personal Expense Tracker</title>
+<meta http-equiv="refresh" content="0;url=login.html"></head>
+<body><script>
+  // Send logged-in users to the dashboard, everyone else to login
+  var s = localStorage.getItem('pet_session') || sessionStorage.getItem('pet_session');
+  location.replace(s ? 'dashboard.html' : 'login.html');
+</script><a href="login.html">Continue</a></body></html>
