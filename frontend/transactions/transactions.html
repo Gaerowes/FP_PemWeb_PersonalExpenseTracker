@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Transactions – Expense Tracker</title><link rel="stylesheet" href="../css/style.css"></head>
+<body data-root="../" data-page="transactions" data-title="Transactions" data-protected>
+<div class="app"><aside class="sidebar" id="sidebar"></aside><div class="overlay" id="overlay"></div><div class="main"><header class="topbar" id="topbar"></header><main class="content">
+<div class="page-head"><div><h2>Transactions</h2><p class="muted" id="resultInfo"></p></div><button class="btn" id="addBtn">+ New Transaction</button></div>
+<section class="card" style="margin-bottom:18px"><div class="filters">
+  <div class="field"><label for="fSearch">Search</label><input class="input" id="fSearch" type="search" placeholder="Search description or category"></div>
+  <div class="field"><label for="fType">Type</label><select class="input" id="fType"><option value="">All types</option><option value="income">Income</option><option value="expense">Expense</option></select></div>
+  <div class="field"><label for="fCategory">Category</label><select class="input" id="fCategory"><option value="">All categories</option></select></div>
+  <div class="field"><label for="fFrom">From</label><input class="input" id="fFrom" type="date"></div>
+  <div class="field"><label for="fTo">To</label><input class="input" id="fTo" type="date"></div>
+  <button class="btn btn-outline" id="clearBtn">Clear</button></div></section>
+<section class="card"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Type</th><th class="num">Amount</th><th class="num">Actions</th></tr></thead><tbody id="txBody"></tbody></table></div></section>
+<dialog id="txDialog"><form id="txForm" novalidate><h2 id="dialogTitle">New Transaction</h2>
+  <div class="field"><label for="type">Transaction type</label><select class="input" id="type" name="type"><option value="expense">Expense</option><option value="income">Income</option></select><span class="error"></span></div>
+  <div class="field"><label for="amount">Amount</label><input class="input" id="amount" name="amount" type="number" min="0" step="any" placeholder="0.00"><span class="error"></span></div>
+  <div class="field"><label for="categoryId">Category</label><select class="input" id="categoryId" name="categoryId"></select><span class="error"></span></div>
+  <div class="field"><label for="date">Date</label><input class="input" id="date" name="date" type="date"><span class="error"></span></div>
+  <div class="field"><label for="description">Description</label><input class="input" id="description" name="description" maxlength="100" placeholder="e.g. Lunch with friends"><span class="error"></span></div>
+  <div class="dialog-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button type="submit" class="btn">Save</button></div></form></dialog>
+</main></div></div><div class="toast-wrap" id="toasts" aria-live="polite"></div>
+<script src="../js/api.js"></script><script src="../js/main.js"></script><script src="../js/transactions.js"></script></body></html>
