@@ -10,6 +10,7 @@ import (
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/config"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/database"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/database/seeders"
+	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/admin"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/analytics"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/auth"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/budget"
@@ -51,6 +52,11 @@ func main() {
 	authService := auth.NewService(authRepo, sessionManager)
 	authHandler := auth.NewHandler(authService, sessionManager)
 
+	// Initialize admin dependencies
+	adminRepo := admin.NewMySQLRepository(db)
+	adminService := admin.NewService(adminRepo)
+	adminHandler := admin.NewHandler(adminService)
+
 	// Initialize category dependencies
 	categoryRepo := category.NewMySQLRepository(db)
 	categoryService := category.NewService(categoryRepo)
@@ -82,6 +88,15 @@ func main() {
 		analyticsHandler,
 		transactionHandler,
 		budgetHandler,
+		authService,
+	)
+
+	// Register administrator-only routes
+	admin.RegisterRoutes(
+		mux,
+		adminHandler,
+		sessionManager,
+		authService,
 		authService,
 	)
 
