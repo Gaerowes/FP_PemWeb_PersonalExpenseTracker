@@ -4,13 +4,16 @@ import (
 	"net/http"
 
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/auth"
+	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/category"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/middleware"
 )
 
+// Register attaches application HTTP routes to the provided ServeMux.
 func Register(
 	mux *http.ServeMux,
 	sessionStore middleware.SessionStore,
 	authHandler *auth.Handler,
+	categoryHandler *category.Handler,
 ) {
 	authProtected := func(h http.HandlerFunc) http.Handler {
 		return middleware.Authenticate(sessionStore)(
@@ -18,8 +21,18 @@ func Register(
 		)
 	}
 
-	mux.HandleFunc("POST /api/auth/register", authHandler.Register)
-	mux.HandleFunc("POST /api/auth/login", authHandler.Login)
-	mux.Handle("POST /api/auth/logout", authProtected(authHandler.Logout))
-	mux.Handle("GET /api/auth/me", authProtected(authHandler.Me))
+	if authHandler != nil {
+		mux.HandleFunc("POST /api/auth/register", authHandler.Register)
+		mux.HandleFunc("POST /api/auth/login", authHandler.Login)
+		mux.Handle("POST /api/auth/logout", authProtected(authHandler.Logout))
+		mux.Handle("GET /api/auth/me", authProtected(authHandler.Me))
+	}
+
+	if categoryHandler != nil {
+		mux.Handle("GET /api/categories", authProtected(categoryHandler.List))
+		mux.Handle("GET /api/categories/{id}", authProtected(categoryHandler.GetByID))
+		mux.Handle("POST /api/categories", authProtected(categoryHandler.Create))
+		mux.Handle("PUT /api/categories/{id}", authProtected(categoryHandler.Update))
+		mux.Handle("DELETE /api/categories/{id}", authProtected(categoryHandler.Delete))
+	}
 }
