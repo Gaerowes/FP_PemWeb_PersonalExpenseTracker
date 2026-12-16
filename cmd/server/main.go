@@ -15,6 +15,8 @@ import (
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/category"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/currency"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/routes"
+	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/category"
+	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/transaction"
 )
 
 func main() {
@@ -57,15 +59,21 @@ func main() {
 	analyticsRepo := analytics.NewMySQLRepository(db)
 	analyticsService := analytics.NewService(analyticsRepo)
 	analyticsHandler := analytics.NewHandler(analyticsService)
+  
+  // Initialize transaction dependencies
+  transactionRepo := transaction.NewMySQLRepository(db)
+  transactionService := transaction.NewService(transactionRepo, categoryRepo)
+  transactionHandler := transaction.NewHandler(transactionService)
 
 	// Initialize HTTP router
 	mux := http.NewServeMux()
 	routes.Register(
-		mux,
-		sessionManager,
-		authHandler,
-		categoryHandler,
-		analyticsHandler,
+    mux,
+    sessionManager,
+    authHandler,
+    categoryHandler,
+    transactionHandler,
+    analyticsHandler,
 	)
 
 	// Initialize currency service and handler
