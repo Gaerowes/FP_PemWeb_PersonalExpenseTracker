@@ -79,7 +79,7 @@ func setupTestServer() (http.Handler, *memoryUserRepo, *auth.SessionManager) {
 	handler := auth.NewHandler(service, sessions)
 
 	mux := http.NewServeMux()
-	routes.Register(mux, sessions, handler, nil, nil)
+	routes.Register(mux, sessions, handler, nil, nil, nil)
 	return mux, repo, sessions
 }
 
