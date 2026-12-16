@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Categories – Expense Tracker</title><link rel="stylesheet" href="../css/style.css"></head>
+<body data-root="../" data-page="categories" data-title="Categories" data-protected>
+<div class="app"><aside class="sidebar" id="sidebar"></aside><div class="overlay" id="overlay"></div><div class="main"><header class="topbar" id="topbar"></header><main class="content">
+<div class="page-head"><div><h2>Categories</h2><p class="muted">Organize your income and expenses.</p></div><button class="btn" id="addBtn">+ New Category</button></div>
+<section class="grid grid-2"><div class="card"><h2>Income Categories</h2><div id="incomeList"></div></div><div class="card"><h2>Expense Categories</h2><div id="expenseList"></div></div></section>
+<dialog id="catDialog"><form id="catForm" novalidate><h2 id="dialogTitle">New Category</h2>
+  <div class="field"><label for="name">Name</label><input class="input" id="name" name="name" maxlength="40" placeholder="e.g. Groceries"><span class="error"></span></div>
+  <div class="field"><label for="type">Type</label><select class="input" id="type" name="type"><option value="expense">Expense</option><option value="income">Income</option></select><span class="error"></span></div>
+  <div class="field"><label for="color">Color</label><input class="input" id="color" name="color" type="color" value="#4f7cff"><span class="error"></span></div>
+  <div class="dialog-actions"><button type="button" class="btn btn-outline" data-close>Cancel</button><button type="submit" class="btn">Save</button></div></form></dialog>
+</main></div></div><div class="toast-wrap" id="toasts" aria-live="polite"></div>
+<script src="../js/api.js"></script><script src="../js/main.js"></script><script src="../js/categories.js"></script></body></html>
