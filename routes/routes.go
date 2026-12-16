@@ -6,6 +6,7 @@ import (
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/auth"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/category"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/middleware"
+	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/transaction"
 )
 
 // Register attaches application HTTP routes to the provided ServeMux.
@@ -14,6 +15,7 @@ func Register(
 	sessionStore middleware.SessionStore,
 	authHandler *auth.Handler,
 	categoryHandler *category.Handler,
+	transactionHandler *transaction.Handler,
 ) {
 	authProtected := func(h http.HandlerFunc) http.Handler {
 		return middleware.Authenticate(sessionStore)(
@@ -34,5 +36,13 @@ func Register(
 		mux.Handle("POST /api/categories", authProtected(categoryHandler.Create))
 		mux.Handle("PUT /api/categories/{id}", authProtected(categoryHandler.Update))
 		mux.Handle("DELETE /api/categories/{id}", authProtected(categoryHandler.Delete))
+	}
+
+	if transactionHandler != nil {
+		mux.Handle("GET /api/transactions", authProtected(transactionHandler.List))
+		mux.Handle("GET /api/transactions/{id}", authProtected(transactionHandler.GetByID))
+		mux.Handle("POST /api/transactions", authProtected(transactionHandler.Create))
+		mux.Handle("PUT /api/transactions/{id}", authProtected(transactionHandler.Update))
+		mux.Handle("DELETE /api/transactions/{id}", authProtected(transactionHandler.Delete))
 	}
 }

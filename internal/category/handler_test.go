@@ -169,7 +169,7 @@ func setupCategoryTestServer(t *testing.T) (http.Handler, *memoryCategoryRepo, s
 
 	mux := http.NewServeMux()
 	// authHandler nil is fine here because these tests only hit /api/categories*.
-	routes.Register(mux, sessions, nil, catHandler)
+	routes.Register(mux, sessions, nil, catHandler, nil)
 
 	return mux, repo, sessionID, csrfToken
 }
