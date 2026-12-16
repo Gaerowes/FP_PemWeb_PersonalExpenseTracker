@@ -346,6 +346,15 @@ window.AppReady = (async function initializeShell() {
       '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'
     ]
   ];
+  // Show Admin navigation only to administrators.
+  if (user?.role === 'admin') {
+      navigation.push([
+          'admin',
+          'Admin',
+          'admin.html',
+          '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="M9 12l2 2 4-4"/>'
+      ]);
+  }
 
   const page = body.dataset.page;
   const sidebar = Util.$('sidebar');
