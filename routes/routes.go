@@ -20,9 +20,10 @@ func Register(
 	analyticsHandler *analytics.Handler,
 	transactionHandler *transaction.Handler,
 	budgetHandler *budget.Handler,
+	statusChecker middleware.UserStatusChecker,
 ) {
 	authProtected := func(h http.HandlerFunc) http.Handler {
-		return middleware.Authenticate(sessionStore)(
+		return middleware.Authenticate(sessionStore, statusChecker)(
 			middleware.CSRFProtection(h),
 		)
 	}
@@ -42,20 +43,20 @@ func Register(
 		mux.Handle("DELETE /api/categories/{id}", authProtected(categoryHandler.Delete))
 	}
 
-  if analyticsHandler != nil {
-    mux.Handle(
-        "GET /api/analytics/summary",
-        authProtected(analyticsHandler.Summary),
-    )
-    mux.Handle(
-        "GET /api/analytics/monthly",
-        authProtected(analyticsHandler.Monthly),
-    )
-    mux.Handle(
-        "GET /api/analytics/categories",
-        authProtected(analyticsHandler.Categories),
-    )
-}
+	if analyticsHandler != nil {
+		mux.Handle(
+			"GET /api/analytics/summary",
+			authProtected(analyticsHandler.Summary),
+		)
+		mux.Handle(
+			"GET /api/analytics/monthly",
+			authProtected(analyticsHandler.Monthly),
+		)
+		mux.Handle(
+			"GET /api/analytics/categories",
+			authProtected(analyticsHandler.Categories),
+		)
+	}
 
 	if transactionHandler != nil {
 		mux.Handle("GET /api/transactions", authProtected(transactionHandler.List))

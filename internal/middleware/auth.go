@@ -19,6 +19,11 @@ type SessionStore interface {
 	)
 }
 
+// UserStatusChecker verifies whether an authenticated user is still active.
+type UserStatusChecker interface {
+	IsUserActive(ctx context.Context, userID uint64) (bool, error)
+}
+
 // contextKey stores authenticated user information.
 type contextKey string
 
@@ -59,7 +64,7 @@ func writeError(
 }
 
 // Authenticate verifies the session before allowing access.
-func Authenticate(store SessionStore) func(http.Handler) http.Handler {
+func Authenticate(store SessionStore, statusCheckers ...UserStatusChecker) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 
@@ -87,6 +92,44 @@ func Authenticate(store SessionStore) func(http.Handler) http.Handler {
 					"Session is invalid or expired.",
 				)
 				return
+			}
+
+			// Verify the user's current account status when a checker is provided.
+			if len(statusCheckers) > 0 && statusCheckers[0] != nil {
+				active, err := statusCheckers[0].IsUserActive(r.Context(), userID)
+				if err != nil {
+					writeError(
+						w,
+						http.StatusInternalServerError,
+						"AUTHENTICATION_CHECK_FAILED",
+						"Unable to verify account status.",
+					)
+					return
+				}
+
+				if !active {
+					// Revoke the server-side session.
+					if revoker, ok := store.(interface {
+						DeleteSession(string)
+					}); ok {
+						revoker.DeleteSession(cookie.Value)
+					}
+
+					// Clear the session cookie in the browser.
+					if clearer, ok := store.(interface {
+						ClearSessionCookie(http.ResponseWriter, *http.Request)
+					}); ok {
+						clearer.ClearSessionCookie(w, r)
+					}
+
+					writeError(
+						w,
+						http.StatusForbidden,
+						"ACCOUNT_INACTIVE",
+						"Your account is inactive or unavailable.",
+					)
+					return
+				}
 			}
 
 			// Attach authenticated user ID and CSRF token to request context.
