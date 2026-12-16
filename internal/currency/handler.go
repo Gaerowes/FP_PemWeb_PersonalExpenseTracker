@@ -39,7 +39,11 @@ func (h *Handler) GetRate(w http.ResponseWriter, r *http.Request) {
 
 	result, err := h.service.GetRate(r.Context(), base, quote)
 	if err != nil {
-		writeError(w, http.StatusBadGateway, err.Error())
+		writeError(
+			w,
+			http.StatusBadGateway,
+			"Currency exchange service is temporarily unavailable.",
+		)
 		return
 	}
 
@@ -62,7 +66,11 @@ func (h *Handler) GetRates(w http.ResponseWriter, r *http.Request) {
 
 	result, err := h.service.GetRates(r.Context(), base, quotes)
 	if err != nil {
-		writeError(w, http.StatusBadGateway, err.Error())
+		writeError(
+			w,
+			http.StatusBadGateway,
+			"Currency exchange service is temporarily unavailable.",
+		)
 		return
 	}
 
@@ -75,7 +83,11 @@ func (h *Handler) GetRates(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) GetCurrencies(w http.ResponseWriter, r *http.Request) {
 	result, err := h.service.GetCurrencies(r.Context())
 	if err != nil {
-		writeError(w, http.StatusBadGateway, err.Error())
+		writeError(
+			w,
+			http.StatusBadGateway,
+			"Unable to retrieve supported currencies.",
+		)
 		return
 	}
 
@@ -100,7 +112,11 @@ func (h *Handler) Convert(w http.ResponseWriter, r *http.Request) {
 
 	var extra any
 	if err := decoder.Decode(&extra); err != io.EOF {
-		writeError(w, http.StatusBadRequest, "request body must contain only one JSON object")
+		writeError(
+			w,
+			http.StatusBadRequest,
+			"request body must contain only one JSON object",
+		)
 		return
 	}
 
@@ -108,14 +124,36 @@ func (h *Handler) Convert(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		message := err.Error()
 
-		if strings.HasPrefix(message, "invalid amount:") ||
-			message == "amount must be greater than zero" ||
-			message == "source and target currencies are required" {
-			writeError(w, http.StatusBadRequest, message)
-			return
+		switch {
+		case strings.HasPrefix(message, "invalid amount:"):
+			writeError(
+				w,
+				http.StatusBadRequest,
+				"Amount must be a valid number.",
+			)
+
+		case message == "amount must be greater than zero":
+			writeError(
+				w,
+				http.StatusBadRequest,
+				"Amount must be greater than zero.",
+			)
+
+		case message == "source and target currencies are required":
+			writeError(
+				w,
+				http.StatusBadRequest,
+				"Source and target currencies are required.",
+			)
+
+		default:
+			writeError(
+				w,
+				http.StatusBadGateway,
+				"Currency conversion service is temporarily unavailable.",
+			)
 		}
 
-		writeError(w, http.StatusBadGateway, message)
 		return
 	}
 
