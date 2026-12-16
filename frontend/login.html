@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Login – Expense Tracker</title><link rel="stylesheet" href="css/style.css"></head><body>
+<main class="auth-wrap"><section class="auth-brand"><div class="brand"><span class="brand-logo">PET</span>Expense Tracker</div><h1>Take control of your money.</h1><p>Track income and expenses, set budgets and understand your spending habits in one place.</p><ul><li>Record daily transactions</li><li>Budgets with smart warnings</li><li>Clear reports and charts</li></ul></section>
+<section class="auth-panel"><form class="auth-form" id="loginForm" novalidate>
+<h2>Welcome back</h2><p class="lead">Log in to your account.</p>
+<div class="hint">Demo account: <strong>demo@example.com</strong> / <strong>demo1234</strong></div>
+<div class="form-error" role="alert"></div>
+<div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com"><span class="error"></span></div>
+<div class="field"><label for="password">Password</label><div class="pw-wrap"><input class="input" id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password"><button type="button" class="pw-toggle" data-toggle-password>Show</button></div><span class="error"></span></div>
+<div class="row-between"><label><input type="checkbox" name="remember"> Remember me</label></div>
+<button class="btn" type="submit">Log in</button>
+<p class="auth-switch">No account yet? <a href="register.html">Create one</a></p>
+</form></section></main>
+<script src="js/api.js"></script><script src="js/main.js"></script><script src="js/auth.js"></script></body></html>

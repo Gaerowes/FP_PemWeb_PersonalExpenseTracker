@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Register – Expense Tracker</title><link rel="stylesheet" href="css/style.css"></head><body>
+<main class="auth-wrap"><section class="auth-brand"><div class="brand"><span class="brand-logo">PET</span>Expense Tracker</div><h1>Take control of your money.</h1><p>Track income and expenses, set budgets and understand your spending habits in one place.</p><ul><li>Record daily transactions</li><li>Budgets with smart warnings</li><li>Clear reports and charts</li></ul></section>
+<section class="auth-panel"><form class="auth-form" id="registerForm" novalidate>
+<h2>Create your account</h2><p class="lead">Start tracking your finances today.</p>
+<div class="form-error" role="alert"></div>
+<div class="field"><label for="name">Full name</label><input class="input" id="name" name="name" type="text" autocomplete="name" placeholder="Your name"><span class="error"></span></div>
+<div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com"><span class="error"></span></div>
+<div class="field"><label for="password">Password</label><div class="pw-wrap"><input class="input" id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters"><button type="button" class="pw-toggle" data-toggle-password>Show</button></div><span class="error"></span></div>
+<div class="field"><label for="confirm">Confirm password</label><div class="pw-wrap"><input class="input" id="confirm" name="confirm" type="password" autocomplete="new-password" placeholder="Repeat password"><button type="button" class="pw-toggle" data-toggle-password>Show</button></div><span class="error"></span></div>
+<button class="btn" type="submit">Create account</button>
+<p class="auth-switch">Already registered? <a href="login.html">Log in</a></p>
+</form></section></main>
+<script src="js/api.js"></script><script src="js/main.js"></script><script src="js/auth.js"></script></body></html>
