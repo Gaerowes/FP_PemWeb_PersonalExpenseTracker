@@ -113,7 +113,7 @@ Defines monthly spending caps per user, category, month, and year.
    * When creating/updating a transaction or budget, verify `category_id` belongs to `user_id` or has `user_id IS NULL`.
    * Block `UPDATE`/`DELETE` operations on rows where `is_default = TRUE` (`user_id IS NULL`).
 
-## 4. Agreed MySQL DDL (For Review Prior to Migration)
+## 4. SQL DDL
 
 ```sql
 CREATE TABLE users (
