@@ -15,6 +15,7 @@ import (
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/budget"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/category"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/currency"
+	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/middleware"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/transaction"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/routes"
 )
@@ -101,7 +102,7 @@ func main() {
 	// Configure HTTP server
 	server := &http.Server{
 		Addr:              ":" + cfg.AppPort,
-		Handler:           mux,
+		Handler:           middleware.CORS(mux),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

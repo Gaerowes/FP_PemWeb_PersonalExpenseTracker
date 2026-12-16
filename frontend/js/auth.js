@@ -1,40 +1,192 @@
-/* auth.js – Login & Register behaviour (mock authentication) */
-(function () {
-  if (Auth.current()) { location.replace('dashboard.html'); return; }
-  const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-  const set = (input, msg) => {
-    const f = input.closest('.field'); f.classList.toggle('invalid', !!msg);
-    f.querySelector('.error').textContent = msg || ''; return !msg;
-  };
-  const formError = (form, msg) => { const e = form.querySelector('.form-error'); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; };
 
-  // Show / hide password
-  document.querySelectorAll('[data-toggle-password]').forEach(btn => btn.addEventListener('click', () => {
-    const input = btn.parentElement.querySelector('input'); const show = input.type === 'password';
-    input.type = show ? 'text' : 'password'; btn.textContent = show ? 'Hide' : 'Show';
-  }));
+/* =========================================================================
+   auth.js – Backend login and registration.
+   ========================================================================= */
+
+(async function () {
+  const emailOk = value =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+  const setError = (input, message) => {
+    const field = input.closest('.field');
+
+    if (!field) return !message;
+
+    field.classList.toggle('invalid', !!message);
+
+    const error = field.querySelector('.error');
+
+    if (error) {
+      error.textContent = message || '';
+    }
+
+    return !message;
+  };
+
+  const formError = (form, message) => {
+    const element = form.querySelector('.form-error');
+
+    if (!element) return;
+
+    element.textContent = message || '';
+    element.style.display = message ? 'block' : 'none';
+  };
+
+  // Show / hide password controls.
+  document.querySelectorAll('[data-toggle-password]').forEach(button => {
+    button.addEventListener('click', () => {
+      const input = button.parentElement.querySelector('input');
+
+      const show = input.type === 'password';
+
+      input.type = show ? 'text' : 'password';
+      button.textContent = show ? 'Hide' : 'Show';
+    });
+  });
 
   const login = document.getElementById('loginForm');
-  if (login) login.addEventListener('submit', e => {
-    e.preventDefault(); formError(login, '');
-    const email = login.email, pw = login.password;
-    const ok = [set(email, emailOk(email.value.trim()) ? '' : 'Enter a valid email address.'),
-                set(pw, pw.value ? '' : 'Password is required.')].every(Boolean);
-    if (!ok) return;
-    try { Auth.login(email.value.trim(), pw.value, login.remember.checked); location.href = 'dashboard.html'; }
-    catch (err) { formError(login, err.message); }
-  });
+  const register = document.getElementById('registerForm');
 
-  const reg = document.getElementById('registerForm');
-  if (reg) reg.addEventListener('submit', e => {
-    e.preventDefault(); formError(reg, '');
-    const { name, email, password, confirm } = reg;
-    const ok = [set(name, name.value.trim().length >= 2 ? '' : 'Enter your full name.'),
-                set(email, emailOk(email.value.trim()) ? '' : 'Enter a valid email address.'),
-                set(password, password.value.length >= 8 ? '' : 'Password must be at least 8 characters.'),
-                set(confirm, confirm.value === password.value ? '' : 'Passwords do not match.')].every(Boolean);
-    if (!ok) return;
-    try { Auth.register(name.value.trim(), email.value.trim(), password.value); Auth.login(email.value.trim(), password.value, true); location.href = 'dashboard.html'; }
-    catch (err) { formError(reg, err.message); }
-  });
+  // If the user already has a valid backend session,
+  // redirect them away from the login/register page.
+  try {
+    const currentUser = await Auth.init();
+
+    if (currentUser) {
+      location.replace('dashboard.html');
+      return;
+    }
+  } catch (error) {
+    console.warn('Could not restore existing session:', error);
+  }
+
+  /* ---------- Login ---------- */
+
+  if (login) {
+    login.addEventListener('submit', async event => {
+      event.preventDefault();
+
+      formError(login, '');
+
+      const email = login.elements.email;
+      const password = login.elements.password;
+
+      const valid = [
+        setError(
+          email,
+          emailOk(email.value.trim())
+            ? ''
+            : 'Enter a valid email address.'
+        ),
+
+        setError(
+          password,
+          password.value
+            ? ''
+            : 'Password is required.'
+        )
+      ].every(Boolean);
+
+      if (!valid) return;
+
+      const button = login.querySelector('[type="submit"]');
+
+      button.disabled = true;
+
+      try {
+        await Auth.login(
+          email.value.trim(),
+          password.value
+        );
+
+        location.href = 'dashboard.html';
+
+      } catch (error) {
+        formError(
+          login,
+          error.message || 'Unable to log in.'
+        );
+
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  /* ---------- Registration ---------- */
+
+  if (register) {
+    register.addEventListener('submit', async event => {
+      event.preventDefault();
+
+      formError(register, '');
+
+      const name = register.elements.name;
+      const email = register.elements.email;
+      const password = register.elements.password;
+      const confirm = register.elements.confirm;
+
+      const valid = [
+        setError(
+          name,
+          name.value.trim().length >= 2
+            ? ''
+            : 'Enter your full name.'
+        ),
+
+        setError(
+          email,
+          emailOk(email.value.trim())
+            ? ''
+            : 'Enter a valid email address.'
+        ),
+
+        setError(
+          password,
+          password.value.length >= 8
+            ? ''
+            : 'Password must be at least 8 characters.'
+        ),
+
+        setError(
+          confirm,
+          confirm.value === password.value
+            ? ''
+            : 'Passwords do not match.'
+        )
+      ].every(Boolean);
+
+      if (!valid) return;
+
+      const button = register.querySelector('[type="submit"]');
+
+      button.disabled = true;
+
+      try {
+        // Registration creates the account but does not create
+        // an authenticated session. Login immediately afterwards.
+        await Auth.register(
+          name.value.trim(),
+          email.value.trim(),
+          password.value
+        );
+
+        await Auth.login(
+          email.value.trim(),
+          password.value
+        );
+
+        location.href = 'dashboard.html';
+
+      } catch (error) {
+        formError(
+          register,
+          error.message || 'Unable to create account.'
+        );
+
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
 })();
