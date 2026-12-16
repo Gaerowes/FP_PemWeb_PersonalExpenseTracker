@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/auth"
+	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/budget"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/category"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/middleware"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/transaction"
@@ -16,6 +17,7 @@ func Register(
 	authHandler *auth.Handler,
 	categoryHandler *category.Handler,
 	transactionHandler *transaction.Handler,
+	budgetHandler *budget.Handler,
 ) {
 	authProtected := func(h http.HandlerFunc) http.Handler {
 		return middleware.Authenticate(sessionStore)(
@@ -44,5 +46,13 @@ func Register(
 		mux.Handle("POST /api/transactions", authProtected(transactionHandler.Create))
 		mux.Handle("PUT /api/transactions/{id}", authProtected(transactionHandler.Update))
 		mux.Handle("DELETE /api/transactions/{id}", authProtected(transactionHandler.Delete))
+	}
+
+	if budgetHandler != nil {
+		mux.Handle("GET /api/budgets", authProtected(budgetHandler.List))
+		mux.Handle("GET /api/budgets/{id}", authProtected(budgetHandler.GetByID))
+		mux.Handle("POST /api/budgets", authProtected(budgetHandler.Create))
+		mux.Handle("PUT /api/budgets/{id}", authProtected(budgetHandler.Update))
+		mux.Handle("DELETE /api/budgets/{id}", authProtected(budgetHandler.Delete))
 	}
 }
