@@ -11,6 +11,7 @@ import (
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/database"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/database/seeders"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/auth"
+	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/currency"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/routes"
 )
 
@@ -48,6 +49,14 @@ func main() {
 	// Initialize HTTP router
 	mux := http.NewServeMux()
 	routes.Register(mux, sessionManager, authHandler)
+
+	// Initialize currency service and handler
+	currencyClient := currency.NewFrankfurterClient()
+	currencyService := currency.NewCurrencyService(currencyClient)
+	currencyHandler := currency.NewHandler(currencyService)
+
+	// Register currency API routes
+	currencyHandler.RegisterRoutes(mux)
 
 	// Temporary health check endpoint
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
