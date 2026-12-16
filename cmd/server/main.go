@@ -1,12 +1,15 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"net/http"
 	"time"
 
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/config"
+	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/database"
+	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/database/seeders"
 )
 
 func main() {
@@ -14,6 +17,24 @@ func main() {
 	cfg, err := config.Load()
 	if err != nil {
 		log.Fatalf("Failed to load configuration: %v", err)
+	}
+
+	// Connect to database, run migrations, and seed default categories
+	db, err := database.Connect(cfg)
+	if err != nil {
+		log.Fatalf("Database connection error: %v", err)
+	}
+	defer db.Close()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	if err := database.RunMigrations(ctx, db); err != nil {
+		log.Fatalf("Database migration error: %v", err)
+	}
+
+	if err := seeders.SeedDefaultCategories(ctx, db); err != nil {
+		log.Fatalf("Database seeder error: %v", err)
 	}
 
 	// Initialize HTTP router
