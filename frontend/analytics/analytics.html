@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reports – Expense Tracker</title><link rel="stylesheet" href="../css/style.css"></head>
+<body data-root="../" data-page="analytics" data-title="Reports" data-protected>
+<div class="app"><aside class="sidebar" id="sidebar"></aside><div class="overlay" id="overlay"></div><div class="main"><header class="topbar" id="topbar"></header><main class="content">
+<div class="page-head"><div><h2>Financial Report</h2><p class="muted" id="rangeLabel"></p></div><button class="btn btn-outline no-print" onclick="window.print()">Print / Save PDF</button></div>
+<section class="card no-print" style="margin-bottom:18px"><div class="filters" style="grid-template-columns:1fr 1fr auto auto">
+  <div class="field"><label for="from">From</label><input class="input" id="from" type="date"></div>
+  <div class="field"><label for="to">To</label><input class="input" id="to" type="date"></div>
+  <button class="btn" id="applyBtn">Apply</button>
+  <select class="input" id="preset" aria-label="Quick range"><option value="">Quick range…</option><option value="1">This month</option><option value="3">Last 3 months</option><option value="6">Last 6 months</option><option value="12">Last 12 months</option></select></div></section>
+<section class="grid grid-3" id="summary"></section>
+<section class="grid grid-2">
+  <div class="card"><h2>Income vs Expenses</h2><div class="chart-box"><canvas id="chartIE"></canvas></div></div>
+  <div class="card"><h2>Expense Breakdown</h2><div class="chart-box"><canvas id="chartCat"></canvas></div></div>
+</section>
+<section class="card" style="margin-bottom:18px"><h2>Monthly Spending Trend</h2><div class="chart-box"><canvas id="chartTrend"></canvas></div></section>
+<section class="grid grid-2">
+  <div class="card"><h2>Expense by Category</h2><div class="table-wrap"><table><thead><tr><th>Category</th><th class="num">Amount</th><th class="num">Share</th></tr></thead><tbody id="catBody"></tbody></table></div></div>
+  <div class="card"><h2>Monthly Summary</h2><div class="table-wrap"><table><thead><tr><th>Month</th><th class="num">Income</th><th class="num">Expenses</th><th class="num">Net</th></tr></thead><tbody id="monthBody"></tbody></table></div></div>
+</section>
+</main></div></div><div class="toast-wrap" id="toasts" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="../js/api.js"></script><script src="../js/main.js"></script><script src="../js/analytics.js"></script></body></html>

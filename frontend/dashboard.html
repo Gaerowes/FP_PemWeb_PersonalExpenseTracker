@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard – Expense Tracker</title><link rel="stylesheet" href="css/style.css"></head>
+<body data-page="dashboard" data-title="Dashboard" data-protected>
+<div class="app"><aside class="sidebar" id="sidebar"></aside><div class="overlay" id="overlay"></div><div class="main"><header class="topbar" id="topbar"></header><main class="content">
+<div class="page-head"><div><h2>Overview</h2><p class="muted">Your financial snapshot for this month.</p></div>
+<div class="actions"><a class="btn btn-success" href="transactions/transactions.html?add=income">+ Add Income</a><a class="btn btn-danger" href="transactions/transactions.html?add=expense">+ Add Expense</a><a class="btn btn-outline" href="transactions/transactions.html">View Transactions</a></div></div>
+<section class="grid grid-4" id="summary" aria-label="Summary"></section>
+<section class="grid grid-2">
+  <div class="card"><h2>Income vs Expenses (6 months)</h2><div class="chart-box"><canvas id="chartIncomeExpense"></canvas></div></div>
+  <div class="card"><h2>Expense Distribution (this month)</h2><div class="chart-box"><canvas id="chartCategory"></canvas></div></div>
+</section>
+<section class="card" style="margin-bottom:18px"><h2>Monthly Spending Trend</h2><div class="chart-box"><canvas id="chartTrend"></canvas></div></section>
+<section class="card"><div class="page-head" style="margin-bottom:6px"><h2 style="margin:0">Recent Transactions</h2><a href="transactions/transactions.html">View all →</a></div>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Category</th><th>Date</th><th>Type</th><th class="num">Amount</th></tr></thead><tbody id="recentBody"></tbody></table></div></section>
+</main></div></div><div class="toast-wrap" id="toasts" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/api.js"></script><script src="js/main.js"></script><script src="js/dashboard.js"></script></body></html>

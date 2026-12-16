@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Admin Dashboard – Expense Tracker</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body
+    data-page="admin"
+    data-title="Admin Dashboard"
+    data-protected
+>
+    <div class="app">
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div class="overlay" id="overlay"></div>
+
+        <div class="main">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="content">
+
+                <section class="page-head">
+                    <div>
+                        <h2>Administration Overview</h2>
+                        <p class="muted">
+                            Manage registered users and account permissions.
+                        </p>
+                    </div>
+
+                    <span class="admin-label">
+                        <span class="admin-label-dot"></span>
+                        Administrator
+                    </span>
+                </section>
+
+                <!-- Statistics -->
+                <section class="grid grid-4" aria-label="User statistics">
+
+                    <article class="card stat admin-stat">
+                        <div class="label">Total Accounts</div>
+                        <div class="value" id="totalUsers">—</div>
+                        <div class="sub">Registered accounts</div>
+                    </article>
+
+                    <article class="card stat admin-stat">
+                        <div class="label">Administrators</div>
+                        <div class="value" id="totalAdmins">—</div>
+                        <div class="sub">Accounts with admin access</div>
+                    </article>
+
+                    <article class="card stat admin-stat">
+                        <div class="label">Active Users</div>
+                        <div class="value" id="totalActive">—</div>
+                        <div class="sub">Currently active accounts</div>
+                    </article>
+
+                    <article class="card stat admin-stat">
+                        <div class="label">Suspended Users</div>
+                        <div class="value" id="totalSuspended">—</div>
+                        <div class="sub">Restricted accounts</div>
+                    </article>
+
+                </section>
+
+                <!-- User Management -->
+                <section class="card admin-users-card">
+
+                    <div class="admin-section-head">
+                        <div>
+                            <h2>User Management</h2>
+                            <p class="muted small">
+                                View and manage user roles and account status.
+                            </p>
+                        </div>
+
+                        <button
+                            class="btn btn-outline btn-sm"
+                            id="refreshUsers"
+                            type="button"
+                        >
+                            Refresh
+                        </button>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="admin-filters">
+
+                        <div class="field">
+                            <label for="searchUsers">Search users</label>
+                            <input
+                                class="input"
+                                type="search"
+                                id="searchUsers"
+                                placeholder="Search name or email..."
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="filterRole">Role</label>
+                            <select class="input" id="filterRole">
+                                <option value="all">All roles</option>
+                                <option value="admin">Admin</option>
+                                <option value="user">User</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="filterStatus">Status</label>
+                            <select class="input" id="filterStatus">
+                                <option value="all">All statuses</option>
+                                <option value="active">Active</option>
+                                <option value="suspended">Suspended</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div
+                        class="admin-notice"
+                        id="adminNotice"
+                        role="status"
+                        hidden
+                    ></div>
+
+                    <!-- Users table -->
+                    <div class="table-wrap">
+                        <table class="admin-table">
+
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Registered</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="usersTableBody">
+                                <tr>
+                                    <td colspan="5" class="empty">
+                                        Loading users...
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                    <div class="admin-table-footer">
+                        <span id="userCount" class="muted small">
+                            Loading...
+                        </span>
+
+                        <span class="muted small">
+                            Changes are saved directly to the backend.
+                        </span>
+                    </div>
+
+                </section>
+
+                <!-- Security information -->
+                <section class="card admin-security-card">
+                    <div class="admin-security-icon">✓</div>
+
+                    <div>
+                        <h2>Security & Permissions</h2>
+
+                        <p class="muted small">
+                            Administrative actions are protected by
+                            session authentication, role-based authorization,
+                            and CSRF validation.
+                        </p>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <div
+        class="toast-wrap"
+        id="toasts"
+        aria-live="polite"
+    ></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/admin.js"></script>
+
+</body>
+</html>

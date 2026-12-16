@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Settings – Expense Tracker</title><link rel="stylesheet" href="../css/style.css"></head>
+<body data-root="../" data-page="settings" data-title="Settings" data-protected>
+<div class="app"><aside class="sidebar" id="sidebar"></aside><div class="overlay" id="overlay"></div><div class="main"><header class="topbar" id="topbar"></header><main class="content">
+<div class="page-head"><div><h2>Settings</h2><p class="muted">Profile and application preferences.</p></div></div>
+<section class="grid grid-2">
+  <div class="card"><h2>Profile</h2><div class="field"><label>Name</label><input class="input" id="pName" readonly></div><div class="field"><label>Email</label><input class="input" id="pEmail" readonly></div></div>
+  <div class="card"><h2>Preferences</h2><div class="field"><label for="currency">Currency</label><select class="input" id="currency"><option value="USD">US Dollar (USD)</option><option value="IDR">Indonesian Rupiah (IDR)</option><option value="EUR">Euro (EUR)</option><option value="GBP">British Pound (GBP)</option></select></div>
+  <button class="btn" id="saveSettings">Save Preferences</button></div>
+</section>
+<section class="card"><h2>Demo Data</h2><p class="muted" style="margin-bottom:14px">Data is stored in this browser only (localStorage) until the backend is connected.</p>
+<div class="actions"><button class="btn btn-outline" id="exportBtn">Export JSON</button><button class="btn btn-danger" id="resetBtn">Reset to demo data</button></div></section>
+</main></div></div><div class="toast-wrap" id="toasts" aria-live="polite"></div>
+<script src="../js/api.js"></script><script src="../js/main.js"></script><script src="../js/settings.js"></script></body></html>

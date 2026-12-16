@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Budgets – Expense Tracker</title><link rel="stylesheet" href="../css/style.css"></head>
+<body data-root="../" data-page="budgets" data-title="Budgets" data-protected>
+<div class="app"><aside class="sidebar" id="sidebar"></aside><div class="overlay" id="overlay"></div><div class="main"><header class="topbar" id="topbar"></header><main class="content">
+<div class="page-head"><div><h2>Monthly Budget</h2><p class="muted" id="monthLabel"></p></div><button class="btn" id="saveBtn">Save Budget</button></div>
+<div id="alerts"></div>
+<section class="card" style="margin-bottom:18px"><h2>Total Monthly Budget</h2>
+  <div class="budget-row"><div class="top"><div><strong id="totalSpent"></strong> <span class="muted">spent of</span></div><input class="input" id="totalBudget" type="number" min="0" step="any" aria-label="Total monthly budget"></div>
+  <div class="progress" id="totalBar"><span></span></div><p class="small muted" id="totalRemaining" style="margin-top:8px"></p></div></section>
+<section class="card"><h2>Category Limits</h2><p class="small muted" style="margin-bottom:6px">Leave a limit at 0 for no limit on that category.</p><div id="catBudgets"></div></section>
+</main></div></div><div class="toast-wrap" id="toasts" aria-live="polite"></div>
+<script src="../js/api.js"></script><script src="../js/main.js"></script><script src="../js/budgets.js"></script></body></html>
