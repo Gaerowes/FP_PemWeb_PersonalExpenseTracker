@@ -10,12 +10,13 @@ import (
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/config"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/database"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/database/seeders"
+	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/analytics"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/auth"
-	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/currency"
-	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/routes"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/category"
+	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/currency"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/transaction"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/budget"
+	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/routes"
 )
 
 func main() {
@@ -54,6 +55,11 @@ func main() {
 	categoryService := category.NewService(categoryRepo)
 	categoryHandler := category.NewHandler(categoryService)
 
+	// Initialize analytics dependencies
+	analyticsRepo := analytics.NewMySQLRepository(db)
+	analyticsService := analytics.NewService(analyticsRepo)
+	analyticsHandler := analytics.NewHandler(analyticsService)
+
 	// Initialize transaction dependencies
 	transactionRepo := transaction.NewMySQLRepository(db)
 	transactionService := transaction.NewService(transactionRepo, categoryRepo)
@@ -64,9 +70,18 @@ func main() {
 	budgetService := budget.NewService(budgetRepo, categoryRepo)
 	budgetHandler := budget.NewHandler(budgetService)
 
-	// Initialize HTTP router
-	mux := http.NewServeMux()
-	routes.Register(mux, sessionManager, authHandler, categoryHandler, transactionHandler, budgetHandler)
+// Initialize HTTP router
+mux := http.NewServeMux()
+
+routes.Register(
+    mux,
+    sessionManager,
+    authHandler,
+    categoryHandler,
+    analyticsHandler,
+    transactionHandler,
+    budgetHandler,
+)
 
 	// Initialize currency service and handler
 	currencyClient := currency.NewFrankfurterClient()

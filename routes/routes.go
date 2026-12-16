@@ -3,6 +3,7 @@ package routes
 import (
 	"net/http"
 
+	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/analytics"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/auth"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/budget"
 	"github.com/Gaerowes/FP_PemWeb_PersonalExpenseTracker/internal/category"
@@ -16,6 +17,7 @@ func Register(
 	sessionStore middleware.SessionStore,
 	authHandler *auth.Handler,
 	categoryHandler *category.Handler,
+	analyticsHandler *analytics.Handler,
 	transactionHandler *transaction.Handler,
 	budgetHandler *budget.Handler,
 ) {
@@ -39,6 +41,21 @@ func Register(
 		mux.Handle("PUT /api/categories/{id}", authProtected(categoryHandler.Update))
 		mux.Handle("DELETE /api/categories/{id}", authProtected(categoryHandler.Delete))
 	}
+
+  if analyticsHandler != nil {
+    mux.Handle(
+        "GET /api/analytics/summary",
+        authProtected(analyticsHandler.Summary),
+    )
+    mux.Handle(
+        "GET /api/analytics/monthly",
+        authProtected(analyticsHandler.Monthly),
+    )
+    mux.Handle(
+        "GET /api/analytics/categories",
+        authProtected(analyticsHandler.Categories),
+    )
+}
 
 	if transactionHandler != nil {
 		mux.Handle("GET /api/transactions", authProtected(transactionHandler.List))

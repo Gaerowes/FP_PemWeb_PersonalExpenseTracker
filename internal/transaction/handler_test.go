@@ -162,7 +162,7 @@ func setupTransactionTestServer(t *testing.T) (http.Handler, string, string) {
 	handler := transaction.NewHandler(service)
 
 	mux := http.NewServeMux()
-	routes.Register(mux, sessions, nil, nil, handler, nil)
+	routes.Register(mux, sessions, nil, nil, nil, handler, nil)
 
 	return mux, sessionID, csrfToken
 }
