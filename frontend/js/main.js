@@ -13,7 +13,9 @@ const Util = {
   }[c])),
 
   money(n) {
-    const cur = Store.get('settings', { currency: 'IDR' }).currency;
+    const cur = Currency.displayCurrency ||
+      Store.get('settings', { currency: 'USD' }).currency ||
+      Currency.baseCurrency;
 
     return new Intl.NumberFormat(
       cur === 'IDR' ? 'id-ID' : 'en-US',
@@ -22,7 +24,7 @@ const Util = {
         currency: cur,
         maximumFractionDigits: cur === 'IDR' ? 0 : 2
       }
-    ).format(Number(n) || 0);
+    ).format(Currency.convert(n));
   },
 
   today() {
@@ -100,6 +102,49 @@ const Util = {
 
   $(id) {
     return document.getElementById(id);
+  }
+};
+
+/* ---------- Currency Exchange ---------- */
+
+const Currency = {
+  baseCurrency: 'USD',
+  displayCurrency: 'USD',
+  exchangeRate: 1,
+  rateDate: null,
+
+  async init() {
+    const settings = Store.get('settings', {
+      currency: this.baseCurrency
+    });
+
+    const selected = String(
+      settings?.currency || this.baseCurrency
+    ).toUpperCase();
+
+    this.displayCurrency = selected;
+    this.exchangeRate = 1;
+    this.rateDate = null;
+
+    if (selected === this.baseCurrency) return;
+
+    const result = await Api.currency.rate(
+      this.baseCurrency,
+      selected
+    );
+
+    const rate = Number(result?.rate);
+
+    if (!Number.isFinite(rate) || rate <= 0) {
+      throw new Error('Invalid exchange rate.');
+    }
+
+    this.exchangeRate = rate;
+    this.rateDate = result.date || null;
+  },
+
+  convert(amount) {
+    return (Number(amount) || 0) * this.exchangeRate;
   }
 };
 
@@ -427,4 +472,30 @@ window.AppReady = (async function initializeShell() {
   });
 
   return true;
+})();
+
+window.CurrencyReady = (async function () {
+  const ready = await window.AppReady;
+
+  if (!ready) return false;
+
+  try {
+    await Currency.init();
+    return true;
+  } catch (error) {
+    const requestedCurrency = Currency.displayCurrency;
+
+    console.error('Currency initialization failed:', error);
+
+    // Fallback to USD when exchange rate cannot be retrieved.
+    Currency.displayCurrency = Currency.baseCurrency;
+    Currency.exchangeRate = 1;
+
+    Toast.show(
+      `Exchange rate for ${requestedCurrency} is unavailable. Showing USD.`,
+      'error'
+    );
+
+    return false;
+  }
 })();
